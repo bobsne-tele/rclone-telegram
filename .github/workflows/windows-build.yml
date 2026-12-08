@@ -1,1 +1,39 @@
 
+name: Build Windows x64 and x86
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        goarch: [amd64, 386]
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Build rclone-telegram
+        shell: pwsh
+        env:
+          GOOS: windows
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: 0
+        run: |
+          New-Item -ItemType Directory -Force dist
+          go build -trimpath -tags cmount -ldflags "-s -w -X main.version=v1.76.1" -o "dist/rclone-telegram-windows-${{ matrix.goarch }}.exe" .
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v7
+        with:
+          name: rclone-telegram-windows-${{ matrix.goarch }}
+          path: dist/*.exe
+          if-no-files-found: error
