@@ -31,7 +31,7 @@ jobs:
         shell: pwsh
         run: |
           Invoke-WebRequest -Uri "https://github.com/electron/rcedit/releases/latest/download/rcedit-x64.exe" -OutFile "work/rcedit.exe"
-          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/rclone/rclone/master/graphics/logo/rclone.ico" -OutFile "work/rclone.ico"
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/rclone/rclone/master/graphics/logo/ico/logo_symbol_color.ico" -OutFile "work/rclone.ico"
           if ((Get-Item "work/rclone.ico").Length -lt 1000) { throw "Arquivo de icone invalido." }
 
       - name: Aplicar icone oficial
