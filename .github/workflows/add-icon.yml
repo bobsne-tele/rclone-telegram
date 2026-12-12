@@ -1,0 +1,52 @@
+
+name: Adicionar icone oficial rclone-telegram
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add-icon:
+    runs-on: windows-latest
+
+    steps:
+      - name: Preparar pastas
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path work, output | Out-Null
+
+      - name: Baixar executavel original v1.76.1 x64
+        shell: pwsh
+        run: |
+          $url = "https://github.com/ismailbenhallam/rclone-telegram/releases/download/v1.76.1/rclone-telegram-v1.76.1-windows-amd64.zip"
+          Invoke-WebRequest -Uri $url -OutFile "work/original.zip"
+          Expand-Archive -Path "work/original.zip" -DestinationPath "work/extracted" -Force
+          $exe = Get-ChildItem "work/extracted" -Filter "rclone-telegram.exe" -Recurse | Select-Object -First 1
+          if (-not $exe) { throw "Executavel original nao encontrado." }
+          Copy-Item $exe.FullName "output/rclone-telegram.exe"
+
+      - name: Baixar ferramenta e icone oficial
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/electron/rcedit/releases/latest/download/rcedit-x64.exe" -OutFile "work/rcedit.exe"
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/rclone/rclone/master/graphics/logo/rclone.ico" -OutFile "work/rclone.ico"
+          if ((Get-Item "work/rclone.ico").Length -lt 1000) { throw "Arquivo de icone invalido." }
+
+      - name: Aplicar icone oficial
+        shell: pwsh
+        run: |
+          & "work/rcedit.exe" "output/rclone-telegram.exe" --set-icon "work/rclone.ico"
+          if ($LASTEXITCODE -ne 0) { throw "Falha ao aplicar o icone." }
+
+      - name: Publicar novo Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.76.1-icone
+          name: rclone-telegram v1.76.1 - Icone oficial
+          body: Executavel original x64 com o icone oficial do rclone. Nenhuma recompilacao foi realizada.
+          files: output/rclone-telegram.exe
+          make_latest: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
